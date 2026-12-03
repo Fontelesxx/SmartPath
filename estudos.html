@@ -1104,7 +1104,7 @@
 
                     <div class="recommendations">
 
-                        <div class="recommendation" onclick="openTopic('Fotossíntese')">
+                        <div class="recommendation" onclick="openTopic('Fotossíntese', '', 'natureza')">
 
                             <div class="recommendation-top">
 
@@ -1125,7 +1125,7 @@
                         </div>
 
 
-                        <div class="recommendation" onclick="openTopic('Equações do 2º grau')">
+                        <div class="recommendation" onclick="openTopic('Equações do 2º grau', '', 'matematica')">
 
                             <div class="recommendation-top">
 
@@ -1146,7 +1146,7 @@
                         </div>
 
 
-                        <div class="recommendation" onclick="openTopic('Figuras de linguagem')">
+                        <div class="recommendation" onclick="openTopic('Figuras de linguagem', '', 'linguagens')">
 
                             <div class="recommendation-top">
 
@@ -2403,7 +2403,7 @@
             if (!lesson) return;
 
             currentSubject = lesson.subjectKey;
-            openTopic(lesson.title, lesson.description);
+            openTopic(lesson.title, lesson.description, lesson.subjectKey);
 
             requestAnimationFrame(() => {
                 const questions = lessonContent.querySelectorAll(".question-card");
@@ -2517,9 +2517,11 @@
            ABRIR TÓPICO
         ========================================== */
 
-        function openTopic(title, description = "") {
+        function openTopic(title, description = "", subjectKey = null) {
 
-            const detectedSubject = findSubjectForTopic(title) || currentSubject;
+            const detectedSubject = (subjectKey && subjects[subjectKey])
+                ? subjectKey
+                : findSubjectForTopic(title) || currentSubject;
             if (detectedSubject) {
                 currentSubject = detectedSubject;
                 startFocusSession(detectedSubject);
@@ -2543,7 +2545,7 @@
                 "Continue sua jornada de aprendizagem.";
 
             renderLesson(title, description);
-            registerOpenedLesson(title, description, detectedSubject);
+            registerOpenedLesson(title, description, currentSubject);
 
             window.scrollTo({
                 top: 0,
@@ -2686,23 +2688,13 @@
 
         function backToSubject() {
 
-            topicPage.classList.remove("active");
-            studiesPage.classList.remove("active");
-            subjectPage.classList.add("active");
+            if (!currentSubject || !subjects[currentSubject]) {
+                backToStudies();
+                return;
+            }
 
-            const subject =
-                subjects[currentSubject];
-
-            pageTitle.textContent =
-                subject.title;
-
-            pageSubtitle.textContent =
-                "Escolha um tópico para começar seus estudos.";
-
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
+            // Reabre a matéria atual para reconstruir a lista correta de tópicos.
+            openSubject(currentSubject);
 
         }
         document.addEventListener("DOMContentLoaded", () => {
