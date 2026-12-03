@@ -2617,6 +2617,36 @@
             updateLessonProgress(topicTitle.textContent, topicDescription.textContent, currentSubject);
 
             if (answered === cards.length && cards.length) {
+                const correct = [...cards].filter(card => {
+                    const selected = card.querySelector("input:checked");
+                    return selected && Number(selected.value) === Number(card.dataset.answer);
+                }).length;
+                const subjectTitle = subjects[currentSubject]?.title || currentSubject;
+                const performanceSubject = subjectTitle === "Linguagens e Códigos" ? "Linguagens" : subjectTitle;
+                const quizKey = `${currentSubject}:${topicTitle.textContent}`;
+                let performance = [];
+
+                try {
+                    const storedPerformance = JSON.parse(SmartPathAuth.get("smartpath-performance", "[]"));
+                    performance = Array.isArray(storedPerformance) ? storedPerformance : [];
+                } catch {
+                    performance = [];
+                }
+
+                // Recalcula o mesmo quiz em vez de somar várias vezes ao clicar novamente.
+                const quizResult = {
+                    subject: performanceSubject,
+                    correct,
+                    total: cards.length,
+                    quizKey,
+                    source: "quiz",
+                    createdAt: Date.now()
+                };
+                const existingIndex = performance.findIndex(item => item.quizKey === quizKey);
+                if (existingIndex >= 0) performance[existingIndex] = quizResult;
+                else performance.push(quizResult);
+                SmartPathAuth.set("smartpath-performance", JSON.stringify(performance));
+
                 const completed = JSON.parse(SmartPathAuth.get('smartpath-trail-completed', '[]'));
                 if (!completed.includes(0)) {
                     completed.push(0);
