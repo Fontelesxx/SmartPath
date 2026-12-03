@@ -12,11 +12,12 @@
     try { return JSON.parse(value) ?? fallback; } catch { return fallback; }
   }
   function getProfile() {
-    const saved = safeParse(localStorage.getItem(KEYS.profile), {});
-    return { name: localStorage.getItem('nomeUsuario') || saved.name || 'Estudante', email: localStorage.getItem('emailUsuario') || saved.email || '', goal: Number(saved.goal) || 8, reminder: Boolean(saved.reminder) };
+    const saved = safeParse(SmartPathAuth.get(KEYS.profile, null), {});
+    const user = SmartPathAuth.getUser() || {};
+    return { name: user.name || saved.name || 'Estudante', email: user.email || saved.email || '', goal: Number(saved.goal) || 8, reminder: Boolean(saved.reminder) };
   }
-  function getSessions() { return safeParse(localStorage.getItem(KEYS.sessions), []); }
-  function getPerformance() { return safeParse(localStorage.getItem(KEYS.performance), []); }
+  function getSessions() { return safeParse(SmartPathAuth.get(KEYS.sessions, null), []); }
+  function getPerformance() { return safeParse(SmartPathAuth.get(KEYS.performance, null), []); }
   function formatTime(seconds) {
     const value = Math.max(0, Math.floor(seconds));
     const hours = Math.floor(value / 3600);
@@ -88,9 +89,10 @@
     event.preventDefault();
     const name = $('#userName').value.trim();
     if (!name) return;
-    const profile = { name, email: $('#userEmail').value.trim(), goal: Math.max(1, Number($('#goalHours').value) || 8), reminder: $('#studyReminder').checked };
-    localStorage.setItem(KEYS.profile, JSON.stringify(profile));
-    localStorage.setItem('nomeUsuario', name);
+    const account = SmartPathAuth.getUser() || {};
+    const profile = { name, email: account.email || $('#userEmail').value.trim(), goal: Math.max(1, Number($('#goalHours').value) || 8), reminder: $('#studyReminder').checked };
+    SmartPathAuth.set(KEYS.profile, JSON.stringify(profile));
+    SmartPathAuth.setUser({ name, email: profile.email });
     $('#profileDialog').close();
     renderProfile(); renderDashboard();
   }
@@ -103,14 +105,13 @@
     }
     const performance = getPerformance();
     performance.push({ subject: $('#performanceSubject').value, correct, total, createdAt: Date.now() });
-    localStorage.setItem(KEYS.performance, JSON.stringify(performance));
+    SmartPathAuth.set(KEYS.performance, JSON.stringify(performance));
     $('#performanceForm').reset();
     $('#performanceDialog').close();
     renderDashboard();
   }
   function clearUserData() {
-    Object.values(KEYS).forEach(key => localStorage.removeItem(key));
-    ['nomeUsuario', 'emailUsuario', 'smartpath-trail-completed', 'smartpath-active-trail', 'smartpath-active-session', 'smartpath-ia-historico', 'smartpath-ia-aberta'].forEach(key => localStorage.removeItem(key));
+    SmartPathAuth.clearUserData();
   }
   function openDeleteAccountDialog() {
     const profile = getProfile();

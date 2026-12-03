@@ -6,6 +6,10 @@
     padding-bottom: 20px
 }
 
+.performance-topbar .profile-actions {
+    margin-right: 40px;
+}
+
 .page-kicker {
     margin: 0 0 6px;
     color: #2877d6;
@@ -554,6 +558,10 @@
 }
 
 @media(max-width:780px) {
+    .performance-topbar .profile-actions {
+        margin-right: 8px;
+    }
+
     .overview-grid {
         grid-template-columns: 1fr
     }

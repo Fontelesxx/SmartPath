@@ -1114,6 +1114,7 @@ button {
     gap: 25px;
 
     margin-top: 9px;
+    margin-right: 12px;
     padding: 0;
 }
 
@@ -1146,6 +1147,8 @@ button {
     width: 58px;
     height: 58px;
 
+    flex: 0 0 auto;
+
     padding: 0;
 
     border-radius: 50%;
@@ -1160,7 +1163,25 @@ button {
     width: 100%;
     height: 100%;
 
+    display: block;
     object-fit: cover;
+}
+
+
+/* CONTROLES DO CABEÇALHO */
+.profile-actions .icon-button {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    padding: 0;
+}
+
+
+.profile-actions .icon-button img {
+    width: 28px;
+    height: 28px;
+    display: block;
+    object-fit: contain;
 }
 
 

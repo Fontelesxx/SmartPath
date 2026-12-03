@@ -208,9 +208,11 @@ document.querySelector('.login-form').addEventListener('submit', async (evento) 
       return;
     }
 
-    // Guarda somente o nome para exibir a saudação na página inicial.
-    localStorage.setItem('nomeUsuario', nomeUsuario);
-    localStorage.setItem('emailUsuario', document.getElementById('email').value.trim().toLowerCase());
+    // Abre a sessão e seleciona o armazenamento exclusivo desta conta.
+    SmartPathAuth.setUser({
+      name: nomeUsuario,
+      email: document.getElementById('email').value.trim().toLowerCase()
+    });
 
     window.location.href = dados.redirecionar_para;
   } catch (erro) {

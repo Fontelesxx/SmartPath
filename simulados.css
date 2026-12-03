@@ -4,6 +4,10 @@
     align-items: flex-start;
 }
 
+.simulados-topbar .profile-actions {
+    margin-right: 40px;
+}
+
 .page-heading {
     display: flex;
     align-items: flex-start;
@@ -389,6 +393,10 @@
 
     .simulados-topbar {
         padding: 0 2px 24px;
+    }
+
+    .simulados-topbar .profile-actions {
+        margin-right: 8px;
     }
 
     .page-heading {

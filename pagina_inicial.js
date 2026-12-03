@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     const saudacao = document.getElementById('boas-vindas');
-    const nomeUsuario = localStorage.getItem('nomeUsuario');
+    const nomeUsuario = SmartPathAuth.getUser()?.name || '';
 
     if (saudacao && nomeUsuario) {
         saudacao.textContent = `Olá, ${nomeUsuario}! 👋`;
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    const completed = JSON.parse(localStorage.getItem('smartpath-trail-completed') || '[]').length;
+    const completed = JSON.parse(SmartPathAuth.get('smartpath-trail-completed', '[]')).length;
     const percent = Math.round((completed / 8) * 100);
     const ring = document.querySelector('.progress-ring');
     const progressNumber = document.querySelector('.progress-ring strong');
@@ -112,7 +112,7 @@ let restaurandoHistoricoIA = false;
 
 function obterHistoricoIA() {
     try {
-        const historico = JSON.parse(localStorage.getItem(IA_HISTORICO_CHAVE) || "[]");
+        const historico = JSON.parse(SmartPathAuth.get(IA_HISTORICO_CHAVE, "[]"));
         return Array.isArray(historico) ? historico : [];
     } catch {
         return [];
@@ -125,7 +125,7 @@ function registrarMensagemNoHistorico(tipo, texto) {
     try {
         const historico = obterHistoricoIA();
         historico.push({ tipo, texto: String(texto) });
-        localStorage.setItem(IA_HISTORICO_CHAVE, JSON.stringify(historico.slice(-80)));
+        SmartPathAuth.set(IA_HISTORICO_CHAVE, JSON.stringify(historico.slice(-80)));
     } catch {
         // Se o armazenamento não estiver disponível, o chat continua funcionando nesta página.
     }
@@ -145,7 +145,7 @@ function restaurarConversaIA() {
         restaurandoHistoricoIA = false;
     }
 
-    if (localStorage.getItem(IA_ABERTA_CHAVE) === "true") {
+    if (SmartPathAuth.get(IA_ABERTA_CHAVE) === "true") {
         smartIABox?.classList.add("active");
     }
 }
@@ -153,7 +153,7 @@ function restaurarConversaIA() {
 if (smartIABox) {
     new MutationObserver(() => {
         try {
-            localStorage.setItem(IA_ABERTA_CHAVE, String(smartIABox.classList.contains("active")));
+        SmartPathAuth.set(IA_ABERTA_CHAVE, String(smartIABox.classList.contains("active")));
         } catch {
             // Sem armazenamento persistente, não há ação adicional necessária.
         }

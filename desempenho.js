@@ -12,7 +12,7 @@
 
     const readJSON = (key, fallback) => {
         try {
-            const value = JSON.parse(localStorage.getItem(key) || "");
+            const value = JSON.parse(SmartPathAuth.get(key, ""));
             return value ?? fallback;
         } catch {
             return fallback;

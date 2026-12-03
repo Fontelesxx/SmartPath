@@ -1342,6 +1342,7 @@
             <div class="vw-plugin-top-wrapper"></div>
         </div>
     </div>
+    <script src="auth.js"></script>
     <script
         src="https://vlibras.gov.br/app/vlibras-plugin.js">new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
 
@@ -2280,7 +2281,7 @@
 
         function getFocusData() {
             try {
-                const stored = JSON.parse(localStorage.getItem(FOCUS_STORAGE_KEY) || "{}");
+                const stored = JSON.parse(SmartPathAuth.get(FOCUS_STORAGE_KEY, "{}"));
                 return stored && typeof stored === "object" ? stored : {};
             } catch {
                 return {};
@@ -2302,11 +2303,11 @@
                     updatedAt: new Date().toISOString()
                 };
 
-                localStorage.setItem(FOCUS_STORAGE_KEY, JSON.stringify(focusData));
-                localStorage.setItem(LAST_FOCUS_SUBJECT_KEY, focusedSubjectKey);
+                SmartPathAuth.set(FOCUS_STORAGE_KEY, JSON.stringify(focusData));
+                SmartPathAuth.set(LAST_FOCUS_SUBJECT_KEY, focusedSubjectKey);
 
                 try {
-                    const storedSessions = JSON.parse(localStorage.getItem(STUDY_SESSIONS_KEY) || "[]");
+                    const storedSessions = JSON.parse(SmartPathAuth.get(STUDY_SESSIONS_KEY, "[]"));
                     const sessions = Array.isArray(storedSessions) ? storedSessions : [];
 
                     sessions.push({
@@ -2316,7 +2317,7 @@
                         source: "auto-focus"
                     });
 
-                    localStorage.setItem(STUDY_SESSIONS_KEY, JSON.stringify(sessions));
+                    SmartPathAuth.set(STUDY_SESSIONS_KEY, JSON.stringify(sessions));
                 } catch {
                     // A soma por matéria continua disponível mesmo sem o histórico detalhado.
                 }
@@ -2337,7 +2338,7 @@
                 focusStartedAt = Date.now();
             }
 
-            localStorage.setItem(LAST_FOCUS_SUBJECT_KEY, subjectKey);
+            SmartPathAuth.set(LAST_FOCUS_SUBJECT_KEY, subjectKey);
         }
 
         function findSubjectForTopic(topicTitle) {
@@ -2348,7 +2349,7 @@
 
         function getLastLesson() {
             try {
-                const lesson = JSON.parse(localStorage.getItem(LAST_LESSON_STORAGE_KEY) || "null");
+                const lesson = JSON.parse(SmartPathAuth.get(LAST_LESSON_STORAGE_KEY, "null"));
                 return lesson?.title && subjects[lesson.subjectKey] ? lesson : null;
             } catch {
                 return null;
@@ -2364,7 +2365,7 @@
                 updatedAt: Date.now()
             };
 
-            localStorage.setItem(LAST_LESSON_STORAGE_KEY, JSON.stringify(lesson));
+            SmartPathAuth.set(LAST_LESSON_STORAGE_KEY, JSON.stringify(lesson));
             renderContinueLesson(lesson);
         }
 
@@ -2616,10 +2617,10 @@
             updateLessonProgress(topicTitle.textContent, topicDescription.textContent, currentSubject);
 
             if (answered === cards.length && cards.length) {
-                const completed = JSON.parse(localStorage.getItem('smartpath-trail-completed') || '[]');
+                const completed = JSON.parse(SmartPathAuth.get('smartpath-trail-completed', '[]'));
                 if (!completed.includes(0)) {
                     completed.push(0);
-                    localStorage.setItem('smartpath-trail-completed', JSON.stringify(completed));
+                    SmartPathAuth.set('smartpath-trail-completed', JSON.stringify(completed));
                 }
             }
         }
@@ -2704,7 +2705,8 @@
 
 
     </script>
-    <script src="pagina_inicial.js"></script>
+<script src="auth.js"></script>
+<script src="pagina_inicial.js"></script>
 
 </body>
 

@@ -63,6 +63,10 @@
     padding-bottom: 30px
 }
 
+.trails-topbar .profile-actions {
+    margin-right: 40px;
+}
+
 .page-kicker {
     margin: 0 0 8px;
     color: #2877d6;
@@ -413,6 +417,10 @@
 
     .trails-topbar {
         padding-bottom: 23px
+    }
+
+    .trails-topbar .profile-actions {
+        margin-right: 8px;
     }
 
     .trails-topbar h1 {

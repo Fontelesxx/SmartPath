@@ -7,14 +7,14 @@ const paths = {
 
 const completedStorageKey = 'smartpath-trail-completed';
 const activePathStorageKey = 'smartpath-active-trail';
-let activePath = localStorage.getItem(activePathStorageKey);
+let activePath = SmartPathAuth.get(activePathStorageKey);
 if (!paths[activePath]) activePath = 'complete';
 
 function getCompleted() {
-  try { return JSON.parse(localStorage.getItem(completedStorageKey) || '[]'); }
+  try { return JSON.parse(SmartPathAuth.get(completedStorageKey, '[]')); }
   catch { return []; }
 }
-function setCompleted(items) { localStorage.setItem(completedStorageKey, JSON.stringify(items)); }
+function setCompleted(items) { SmartPathAuth.set(completedStorageKey, JSON.stringify(items)); }
 function getPathProgress(key = activePath) {
   const done = getCompleted().filter(id => id.startsWith(`${key}-`)).length;
   const total = paths[key].steps.length;
@@ -38,7 +38,7 @@ function updateProgress() {
 function openStep(destination) { window.location.href = destination.includes('.html') ? destination : `estudos.html?materia=${destination}`; }
 function renderPath(key, shouldScroll = true) {
   activePath = key;
-  localStorage.setItem(activePathStorageKey, key);
+  SmartPathAuth.set(activePathStorageKey, key);
   const path = paths[key], completed = getCompleted();
   const journeyPanel = document.getElementById('journeyPanel');
   if (shouldScroll) journeyPanel.hidden = false;
